@@ -1,2 +1,53 @@
-# DSA-Based File Explorer_Search Engine
-A complete Data Structures & Algorithms project that simulates a mini operating system file explorer with advanced search, indexing, sorting, and navigation features. This project is designed to showcase mastery of all major DSA concepts including Trees, Graphs, Linked Lists, Hash Tables, Stacks, Queues, Recursion, Sorting, and Searching.
+Mini Search Engine (Python)
+
+A simple text-based search engine built using Python and Data Structures.  
+It reads all `.txt` files in a folder, indexes them, and allows fast search for any word.
+
+Features
+
+- Fast Search (O(1)): using HashMap (Dictionary)
+- Counts how many times a word appears in each file
+- Shows results in sorted order (highest frequency first)
+- Reads files using Generators → memory efficient
+- Indexes files using Multithreading→ faster
+
+Concepts Used
+
+- Hash Table (Dictionary)
+- Lists & Arrays
+- Sorting Algorithms
+- Multithreading
+- Generators & Iterators
+- File Handling
+- OOP (Classes)
+
+
+mini_search_engine/
+│
+├── data/               → Add your .txt files here
+│   ├── file1.txt
+│   ├── file2.txt
+│
+├── search_engine.py    → Main program
+└── README.md
+
+How to Run
+
+1. Open terminal in the project folder  
+2. Run the program:
+
+   python search_engine.py
+
+3. Type any word to search. Example:
+
+   Enter word: python
+
+ 📌 Example Output
+
+Enter word to search (or 'exit'): python  
+Found in:  
+notes.txt → 5 times  
+article.txt → 2 times  
+
+
+
