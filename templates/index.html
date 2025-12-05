@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Mini Search Engine</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+    <div class="container">
+        <h1>🔍 Mini Search Engine (Web)</h1>
+
+        <form method="POST">
+            <input 
+                type="text" 
+                name="search_word" 
+                placeholder="Enter a word to search..." 
+                value="{{ query }}"
+                required 
+            />
+            <button type="submit">Search</button>
+        </form>
+
+        {% if results is not none %}
+            <h2>Results for: <span class="highlight">{{ query }}</span></h2>
+
+            {% if results %}
+                <ul>
+                    {% for file, count in results %}
+                        <li><strong>{{ file }}</strong> → {{ count }} times</li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="no-result">No results found.</p>
+            {% endif %}
+        {% endif %}
+    </div>
+
+</body>
+</html>

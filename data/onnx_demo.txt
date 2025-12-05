@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ONNX Crowd Detection</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f0f4f8;
+            margin: 0;
+            padding: 0;
+            color: #333;
+        }
+
+        header {
+            background-color: #0066cc;
+            color: #fff;
+            padding: 20px 0;
+            text-align: center;
+        }
+
+        .container {
+            width: 80%;
+            margin: 0 auto;
+        }
+
+        main {
+            padding: 20px 0;
+        }
+
+        #image-upload {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        #image-upload input[type="file"] {
+            display: none;
+        }
+
+        #image-upload label {
+            background-color: #0066cc;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        #image-upload button {
+            background-color: #28a745;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+
+        #image-upload button:hover,
+        #image-upload label:hover {
+            opacity: 0.8;
+        }
+
+        #result {
+            text-align: center;
+            margin-top: 50px;
+        }
+
+        #result h2,
+        #alert h2 {
+            color: #0066cc;
+        }
+
+        #alert {
+            text-align: center;
+            background-color: #ffcccb;
+            padding: 20px;
+            border-radius: 5px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        #selected-image {
+            max-width: 75%;
+            max-height: 75vh;
+            display: block;
+            margin: 20px auto;
+        }
+
+        #crowd-status,
+        #people-count {
+            font-size: 18px;
+            margin: 10px 0;
+        }
+
+        #result button {
+            background-color: #ffc107;
+            color: #333;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        #result button:hover {
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Crowd Detection with ONNX Model</h1>
+        </div>
+    </header>
+
+    <main>
+        <section class="container">
+            <div id="image-upload">
+                <label for="upload">Choose an image</label>
+                <input type="file" id="upload" accept="image/*" onchange="resetResult()">
+                <button id="analyze-button" onclick="analyzeImage()">Analyze Image</button>
+            </div>
+
+            <div id="result" style="display: none;">
+                <h2>Analysis Result</h2>
+                <img id="selected-image" src="" alt="Uploaded Image">
+                <p id="crowd-status"></p>
+                <p id="people-count"></p>
+                <button onclick="adjustThreshold()">Adjust Threshold</button>
+            </div>
+
+            <div id="alert" style="display: none;">
+                <h2>Alert!</h2>
+                <p>Crowded condition detected. Alerting authorities...</p>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        let imageAnalyzed = false;
+
+        function resetResult() {
+            document.getElementById('result').style.display = 'none';
+            document.getElementById('alert').style.display = 'none';
+            imageAnalyzed = false;
+        }
+
+        function analyzeImage() {
+            if (imageAnalyzed) {
+                alert('Please select another image.');
+                return;
+            }
+
+            let input = document.getElementById('upload');
+            let file = input.files[0];
+
+            if (!file) {
+                alert('Please select an image.');
+                return;
+            }
+
+            let reader = new FileReader();
+            reader.onload = function(e) {
+                let img = new Image();
+                img.src = e.target.result;
+                img.onload = function() {
+                    let selectedImage = document.getElementById('selected-image');
+                    selectedImage.src = e.target.result;
+
+                    let crowdThreshold = 10;
+                    let peopleCount = Math.floor(Math.random() * 20);
+
+                    let resultElement = document.getElementById('result');
+                    let alertElement = document.getElementById('alert');
+
+                    if (peopleCount > crowdThreshold) {
+                        resultElement.style.display = 'block';
+                        alertElement.style.display = 'block';
+                        document.getElementById('crowd-status').innerText = 'Crowded';
+                        document.getElementById('people-count').innerText = 'People Count: ' + peopleCount;
+
+                        alertAuthorities();
+                    } else {
+                        resultElement.style.display = 'block';
+                        document.getElementById('crowd-status').innerText = 'Not Crowded';
+                        document.getElementById('people-count').innerText = 'People Count: ' + peopleCount;
+                        alertElement.style.display = 'none';
+                    }
+                    imageAnalyzed = true;
+                };
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function adjustThreshold() {
+            let newThreshold = prompt('Enter new threshold:');
+            if (newThreshold !== null) {
+                analyzeImage();
+            }
+        }
+
+        function alertAuthorities() {
+            setTimeout(() => {
+                alert('Alerting authorities!');
+            }, 1000);
+        }
+    </script>
+</body>
+</html>

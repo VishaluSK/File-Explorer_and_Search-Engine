@@ -22,14 +22,20 @@ Concepts Used
 - OOP (Classes)
 
 
-mini_search_engine/
+File-Explorer_and_Search-Engine/
 │
-├── data/               → Add your .txt files here
-│   ├── file1.txt
-│   ├── file2.txt
+├── data/
+│   ├── sample1.txt
+│   ├── sample2.txt
 │
-├── search_engine.py    → Main program
-└── README.md
+├── search_engine_web.py          ← Flask app
+│
+├── templates/
+│   └── index.html                ← Web UI
+│
+└── static/
+    └── style.css                 ← CSS file
+
 
 How to Run
 

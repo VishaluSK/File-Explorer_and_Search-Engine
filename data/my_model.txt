@@ -1,0 +1,188 @@
+
+!git clone https://github.com/cvlab-stonybrook/DM-Count
+%cd DM-Count
+from google.colab import drive
+drive.mount('/content/drive')
+import gdown
+import os
+
+pretrained_model_list = [
+    ['QNRF', 'pretrained_models/model_qnrf.pth', 'https://drive.google.com/uc?id=1nnIHPaV9RGqK8JHL645zmRvkNrahD9ru'],
+]
+
+for pretrained_model_url in pretrained_model_list:
+    url = pretrained_model_url[2]
+    model_path = pretrained_model_url[1]
+    os.makedirs(os.path.dirname(model_path), exist_ok=True)
+    gdown.download(url, model_path, quiet=False)
+import torch
+from models import vgg19
+
+_ = vgg19()
+
+def create_model(model_path):
+    device = torch.device('cpu')
+    model = vgg19()
+    model.to(device)
+    model.load_state_dict(torch.load(model_path, device))
+    model.eval()
+    return model
+def convert_to_onnx(net, file_name='output.onnx', input_shape=(224, 224), device='cpu', verbose=False):
+    input = torch.randn(1, 3, input_shape[1], input_shape[0]).to(device)
+    torch.onnx.export(
+        net,
+        input,
+        file_name,
+        verbose=verbose,
+        opset_version=11,
+    )
+!pip install onnx
+# ONNX conversion
+model_path = pretrained_model_list[0][1]
+print('Model :', model_path)
+
+model = create_model(model_path)
+
+input_width = 960
+input_height = 540
+convert_to_onnx(model, 'DM-Count.onnx', (input_width, input_height), 'cpu', True)
+# Install necessary libraries
+!pip install onnxruntime
+!pip install imread_from_url
+from imread_from_url import imread_from_url
+from google.colab.patches import cv2_imshow
+import onnxruntime
+import cv2
+import numpy as np
+from google.colab import output
+import urllib
+# Install necessary libraries
+!pip install onnxruntime
+!pip install imread_from_url
+from imread_from_url import imread_from_url
+from google.colab.patches import cv2_imshow
+import onnxruntime
+import cv2
+import numpy as np
+from google.colab import output
+import urllib
+
+def load_image(image_source):
+    if urllib.parse.urlparse(image_source).scheme in ('http', 'https'):
+        # If the source is a URL
+        image = imread_from_url(image_source)
+    else:
+        # If the source is a local file path
+        image = cv2.imread(image_source)
+        if image is None:
+            raise ValueError(f"Error: Unable to load image from {image_source}")
+    return image
+# Load and display the test image
+# Change this to the path of your local image
+test_image_source = '/content/drive/MyDrive/Final_Data/test/IMG20240606112907.jpg'
+image = load_image(test_image_source)
+cv2_imshow(image)
+import cv2
+import numpy as np
+import onnxruntime
+import smtplib
+from email.mime.text import MIMEText
+from email.mime.multipart import MIMEMultipart
+from google.colab import output
+
+# Load ONNX model
+onnx_session = onnxruntime.InferenceSession('DM-Count.onnx')
+input_name = onnx_session.get_inputs()[0].name
+
+# Preprocess the image
+mean = [0.485, 0.456, 0.406]
+std = [0.229, 0.224, 0.225]
+
+# Assuming 'image' is already loaded
+resize_image = cv2.resize(image, dsize=(960, 540))  # Resize to expected input dimensions
+x = cv2.cvtColor(resize_image, cv2.COLOR_BGR2RGB)
+x = (x / 255 - mean) / std
+x = np.array(x, dtype=np.float32)
+x = x.transpose(2, 0, 1)
+x = x.reshape(-1, 3, 540, 960)  # Reshape to match model's expected input
+
+# Run inference
+onnx_result, _ = onnx_session.run(None, {input_name: x})
+onnx_result = np.array(onnx_result)
+num_people = int(np.sum(onnx_result))
+
+# Display message based on threshold
+threshold = 10
+if num_people < threshold:
+    message = "Not crowded"
+else:
+    message = "Crowded image"
+
+output.eval_js(f'alert("{message}")')
+print('Number of people:', num_people)
+
+# Email sending function
+def send_email(subject, body, to_email):
+    from_email = "2ke22mc060@kleit.ac.in"
+    password = "meci vpqg rtnl lxwm"  # Use the generated app password here
+
+    msg = MIMEMultipart()
+    msg['From'] = from_email
+    msg['To'] = to_email
+    msg['Subject'] = subject
+
+    msg.attach(MIMEText(body, 'plain'))
+
+    try:
+        server = smtplib.SMTP('smtp.gmail.com', 587)
+        server.starttls()
+        server.login(from_email, password)
+        text = msg.as_string()
+        server.sendmail(from_email, to_email, text)
+        server.quit()
+        print("Email sent successfully!")
+    except Exception as e:
+        print(f"Failed to send email: {e}")
+
+# Send email if crowded
+if num_people >= threshold:
+    email_subject = "Crowded Image Alert"
+    email_body = f"The image has been detected as crowded with {num_people} people."
+    to_email = "vishalusk94@gmail.com"
+    send_email(email_subject, email_body, to_email)
+import cv2
+import numpy as np
+from google.colab.patches import cv2_imshow
+
+# Assuming onnx_result is a numpy array and resize_image is already defined
+# Normalize the debug image
+debug_image = onnx_result[0, 0]
+debug_image = (debug_image - debug_image.min()) / (debug_image.max() - debug_image.min() + 1e-5)
+debug_image = (debug_image * 255).astype(np.uint8)
+
+# Apply color map
+debug_image = cv2.applyColorMap(debug_image, cv2.COLORMAP_JET)
+
+# Resize debug image to match the size of resize_image
+input_height, input_width = resize_image.shape[:2]
+debug_image = cv2.resize(debug_image, dsize=(input_width, input_height))
+
+# Check the shapes and number of channels of both images
+print(f'resize_image shape: {resize_image.shape}')
+print(f'debug_image shape: {debug_image.shape}')
+
+# Ensure that both images have the same number of channels
+if len(resize_image.shape) == 2:
+    resize_image = cv2.cvtColor(resize_image, cv2.COLOR_GRAY2BGR)
+if len(debug_image.shape) == 2:
+    debug_image = cv2.cvtColor(debug_image, cv2.COLOR_GRAY2BGR)
+
+# Check again after ensuring the same number of channels
+print(f'After conversion, resize_image shape: {resize_image.shape}')
+print(f'After conversion, debug_image shape: {debug_image.shape}')
+
+# Add weighted images
+debug_image = cv2.addWeighted(resize_image, 0.35, debug_image, 0.65, 1.0)
+
+# Display the result
+cv2_imshow(debug_image)
